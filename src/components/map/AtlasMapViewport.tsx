@@ -558,7 +558,11 @@ export function AtlasMapViewport({
               </button>
             </div>
           )}
-
+{!location && (
+            <p className="mt-1.5 text-[10px] text-ink-muted leading-tight">
+              Or tap any point on the map to drop a pin.
+            </p>
+          )}
           {/* Selected location + pill radius selector */}
           {location && (
             <div className="mt-2 pt-2 border-t border-black/10 space-y-2">
