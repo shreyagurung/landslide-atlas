@@ -526,25 +526,71 @@ export function AtlasMapViewport({
         </button>
       </div>
 
-      {/* Map actions */}
+      {/* Compact map actions stay inside the map so the workspace frame cannot clip them. */}
       {!showSearch && (
-        <div className="absolute bottom-9 left-2.5 right-2.5 sm:left-auto sm:right-4 sm:bottom-12 z-10 flex gap-2">
+        <div className="absolute bottom-2 left-2 right-12 sm:left-auto sm:right-4 sm:bottom-4 z-30 flex gap-2">
           <button
             type="button"
             onClick={() => setShowSearch(true)}
-            className="flex-1 sm:flex-none bg-white/95 backdrop-blur border border-black/10 rounded-md px-3 py-2.5 sm:py-2 text-xs text-ink shadow-md font-medium"
+            className="min-w-0 flex-1 sm:flex-none bg-white/95 backdrop-blur border border-black/10 rounded-md px-3 py-2 text-xs text-ink shadow-md font-medium"
           >
             Find landslides nearby
           </button>
-
           <button
             type="button"
             onClick={reset}
-            className="bg-white/95 backdrop-blur border border-black/10 rounded-md px-3 py-2.5 sm:py-2 text-xs text-ink shadow-md font-medium"
+            className="shrink-0 bg-white/95 backdrop-blur border border-black/10 rounded-md px-3 py-2 text-xs text-ink shadow-md font-medium"
           >
-            Reset view
+            Reset
           </button>
         </div>
+      )}
+
+      {showSearch && (
+        <section
+          aria-label="Search nearby landslides"
+          className="absolute z-30 bottom-2 left-2 right-12 sm:bottom-auto sm:top-4 sm:left-auto sm:right-4 sm:w-[320px] max-h-[42%] sm:max-h-[75%] overflow-y-auto bg-white/95 backdrop-blur border border-black/10 shadow-2xl rounded-lg p-2.5 sm:p-3"
+        >
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h2 className="text-xs font-semibold text-ink">Find landslides nearby</h2>
+            <button type="button" onClick={() => setShowSearch(false)} aria-label="Close locality search" className="shrink-0 rounded px-2 py-1 text-xs text-ink-muted hover:bg-black/5">Close</button>
+          </div>
+
+          <div className="flex gap-1 mb-2" role="group" aria-label="Search method">
+            <button type="button" onClick={() => setSearchMode('place')} aria-pressed={searchMode === 'place'} className={`rounded px-2 py-1 text-[11px] ${searchMode === 'place' ? 'bg-forest text-white' : 'bg-black/5 text-ink'}`}>Place</button>
+            <button type="button" onClick={() => setSearchMode('coordinates')} aria-pressed={searchMode === 'coordinates'} className={`rounded px-2 py-1 text-[11px] ${searchMode === 'coordinates' ? 'bg-forest text-white' : 'bg-black/5 text-ink'}`}>Coordinates / pin</button>
+          </div>
+
+          {searchMode === 'place' ? (
+            <form onSubmit={(event) => { event.preventDefault(); void geocode(); }} className="flex gap-1.5">
+              <input value={place} onChange={(event) => setPlace(event.target.value)} placeholder="Town, village or locality" aria-label="Search locality" className="min-w-0 flex-1 rounded border border-black/15 px-2 py-1.5 text-xs" />
+              <button type="submit" disabled={geocoding || !clean(place)} className="rounded bg-forest px-2.5 py-1.5 text-xs text-white disabled:opacity-50">{geocoding ? '…' : 'Search'}</button>
+            </form>
+          ) : (
+            <div>
+              <p className="mb-1.5 text-[10px] text-ink-muted">Click or tap a point on the map to drop a pin and fill in its coordinates.</p>
+              <div className="grid grid-cols-[1fr_1fr_auto] gap-1.5">
+                <input inputMode="decimal" value={latitude} onChange={(event) => setLatitude(event.target.value)} placeholder="Latitude" aria-label="Latitude" className="min-w-0 rounded border border-black/15 px-2 py-1.5 text-xs" />
+                <input inputMode="decimal" value={longitude} onChange={(event) => setLongitude(event.target.value)} placeholder="Longitude" aria-label="Longitude" className="min-w-0 rounded border border-black/15 px-2 py-1.5 text-xs" />
+                <button type="button" onClick={runCoordinateSearch} className="rounded bg-forest px-2 py-1.5 text-xs text-white">Go</button>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <button type="button" onClick={useCurrentLocation} disabled={locating} className="text-[11px] text-forest underline underline-offset-2 disabled:opacity-50">{locating ? 'Finding location…' : 'Use my location'}</button>
+            <label className="flex items-center gap-1 text-[10px] text-ink-muted">Radius
+              <select value={radiusKm} onChange={(event) => setRadiusKm(Number(event.target.value))} className="rounded border border-black/15 bg-white px-1 py-1 text-[11px] text-ink">
+                {RADIUS_OPTIONS.map((radius) => <option key={radius} value={radius}>{radius} km</option>)}
+              </select>
+            </label>
+          </div>
+
+          {location && <p className="mt-1 truncate text-[10px] text-ink-muted" title={location.label}>{location.label}</p>}
+          {location && <button type="button" onClick={findNearby} disabled={searching} className="mt-2 w-full rounded bg-rust px-2 py-1.5 text-xs font-medium text-white disabled:opacity-50">{searching ? 'Searching…' : `Find landslides within ${radiusKm} km`}</button>}
+          {searchError && <p role="status" className="mt-2 text-[10px] leading-snug text-rust">{searchError}</p>}
+          {results.length > 0 && <div className="mt-2 border-t border-black/10 pt-2"><p className="text-[10px] font-semibold text-ink">Nearest mapped landslides</p><ul className="mt-1 space-y-1">{results.map((result, index) => <li key={`${result.id}-${index}`} className="flex justify-between gap-2 text-[10px] text-ink-soft"><span className="truncate">{String(result.properties.gid ?? result.properties.SLIDE_NO ?? result.properties.OBJECTID ?? result.id)}</span><span className="shrink-0">{formatDistance(result.distanceMetres)}</span></li>)}</ul></div>}
+        </section>
       )}
     </div>
   );
