@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-paper: #f5f7f5;
+  --color-paper-soft: #edf1ed;
+  --color-paper-deep: #e3e9e4;
+  --color-rule: #d8dfd9;
+  --color-rule-strong: #b9c5bb;
+  --color-ink: #202824;
+  --color-ink-soft: #4d5a52;
+  --color-ink-muted: #778279;
+  --color-forest: #385a49;
+  --color-rust: #b8322a;
+  --color-slate-mark: #3f4d54;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; background: #f5f7f5; color: #202824; font-family: "DM Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: #f5f7f5; color: #202824; overflow-x: clip; }
+  h1,h2,h3 { text-wrap: balance; }
+  button { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid #b8322a; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+}
+
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.atlas-scroll { scrollbar-width: thin; scrollbar-color: #b9c5bb transparent; }
+.atlas-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+.atlas-scroll::-webkit-scrollbar-track { background: transparent; }
+.atlas-scroll::-webkit-scrollbar-thumb { background: #b9c5bb; border-radius: 10px; }
+
+/* Brand and navigation */
+.site-header { color: #f8faf8; background: #202824; box-shadow: 0 8px 28px rgba(24,36,29,.16); }
+.site-header-inner { max-width: 1500px; min-height: 78px; margin: 0 auto; padding: 0 34px; display:flex; align-items:center; justify-content:space-between; gap:28px; }
+.brand-lockup { display:flex; align-items:center; gap:12px; text-align:left; color:#fff; }
+.brand-mark { width:34px; height:34px; border-radius:11px; background:#b8322a; display:grid; place-items:center; transform:rotate(-7deg); box-shadow:0 5px 14px rgba(184,50,42,.3); }
+.brand-mark span { width:14px; height:17px; border:2px solid white; border-radius: 3px 8px 3px 8px; transform:rotate(7deg); }
+.brand-name { font-family:"DM Serif Display",Georgia,serif; font-size:22px; line-height:1; letter-spacing:-.3px; }
+.brand-name b { font-weight:400; color:#e16b60; }
+.brand-name small { display:block; margin-top:6px; color:#aeb9b0; font:500 9px/1 "IBM Plex Mono",monospace; letter-spacing:1.4px; text-transform:uppercase; }
+.nav-link { padding:11px 15px; color:#c4cec6; font-size:13px; font-weight:600; border-radius:10px; transition:background .2s,color .2s; }
+.nav-link:hover { color:#fff; background:rgba(255,255,255,.07); }
+.nav-link.is-active { color:#fff; background:rgba(184,50,42,.2); box-shadow:inset 0 -2px #d45b50; }
+.header-action { display:inline-flex; align-items:center; gap:8px; padding:10px 15px; color:#f7f9f7; border:1px solid rgba(255,255,255,.22); border-radius:10px; font-size:12px; font-weight:600; transition:.2s; }
+.header-action:hover { background:rgba(255,255,255,.09); }
+.header-action-red { border-color:#b8322a; background:#b8322a; box-shadow:0 5px 15px rgba(184,50,42,.25); }
+.header-action-red:hover { background:#a52b24; }
+.mobile-menu-button { width:40px;height:40px;display:grid;place-items:center;border-radius:10px;color:white;background:rgba(255,255,255,.08); }
+.mobile-nav { padding:8px 20px 16px; background:#202824; box-shadow:0 12px 20px rgba(24,36,29,.16); }
+.mobile-nav button { display:block;width:100%;padding:12px;text-align:left;border-radius:9px;color:#c4cec6;font-size:14px; }
+.mobile-nav button.is-active { color:white;background:rgba(184,50,42,.22); }
+
+/* Page surfaces */
+.page-shell { max-width:1240px; margin:0 auto; padding:64px 32px 76px; width:100%; }
+.page-eyebrow { display:inline-flex;align-items:center;gap:9px;color:#b8322a;font:600 10px/1.3 "IBM Plex Mono",monospace;letter-spacing:1.4px;text-transform:uppercase; }
+.page-eyebrow::before { content:"";width:22px;height:3px;border-radius:4px;background:#b8322a; }
+.page-heading { margin-top:16px; font:400 clamp(38px,5vw,62px)/1.03 "DM Serif Display",Georgia,serif; letter-spacing:-1.1px; color:#202824; }
+.page-lede { max-width:650px;margin-top:18px;color:#56635a;font-size:16px;line-height:1.7; }
+.surface-card { background:#fff;border:1px solid rgba(31,47,37,.06);border-radius:18px;box-shadow:0 12px 35px rgba(30,47,36,.07); }
+.accent-card { border-radius:18px;background:#202824;color:#f7faf7;box-shadow:0 16px 34px rgba(25,39,30,.15); }
+.red-button { display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 18px;border-radius:10px;background:#b8322a;color:white;font-size:13px;font-weight:650;box-shadow:0 7px 18px rgba(184,50,42,.2);transition:transform .2s,background .2s; }
+.red-button:hover { background:#a52b24;transform:translateY(-1px); }
+
+/* Footer */
+.site-footer { margin-top:auto;background:#202824;color:#f4f7f4;box-shadow:0 -8px 30px rgba(25,39,30,.06); }
+.footer-main { max-width:1240px;margin:0 auto;padding:48px 32px 42px;display:grid;grid-template-columns:1.4fr .7fr 1fr;gap:60px; }
+.footer-kicker { display:flex;align-items:center;gap:8px;color:#d47a70;font:600 10px "IBM Plex Mono",monospace;letter-spacing:1px; }
+.footer-kicker span { width:7px;height:7px;border-radius:50%;background:#c64238;box-shadow:0 0 0 4px rgba(198,66,56,.16); }
+.footer-title { margin-top:15px;font:400 31px/1.1 "DM Serif Display",Georgia,serif;color:#fff; }
+.footer-brand p,.footer-note p { max-width:350px;margin-top:12px;color:#aeb9b0;font-size:13px;line-height:1.7; }
+.footer-label { display:block;margin-bottom:14px;color:#d47a70;font:600 10px "IBM Plex Mono",monospace;letter-spacing:1px;text-transform:uppercase; }
+.footer-links { display:flex;flex-direction:column;align-items:flex-start;gap:12px; }
+.footer-links button { display:flex;align-items:center;gap:7px;color:#e2e8e2;font-size:13px;transition:color .2s; }
+.footer-links button:hover { color:#f17b70; }
+.footer-bottom { max-width:1240px;margin:0 auto;padding:16px 32px 20px;display:flex;justify-content:space-between;gap:16px;color:#89968c;font:10px "IBM Plex Mono",monospace;letter-spacing:.3px;background:linear-gradient(90deg,#b8322a 0 46px,rgba(255,255,255,.12) 46px 100%) top left/100% 2px no-repeat; }
+
+/* Existing map frame: soften edges, avoid hairline-heavy dashboard look */
+.atlas-workspace-frame { overflow:hidden;border:0!important;border-radius:18px;box-shadow:0 16px 42px rgba(25,39,30,.12);background:#fff; }
+.atlas-map-toolbar { border:0!important;background:#fff; }
+@media (max-width:760px) { .site-header-inner{min-height:68px;padding:0 18px}.brand-name{font-size:20px}.page-shell{padding:44px 20px 56px}.footer-main{padding:38px 20px;grid-template-columns:1fr;gap:30px}.footer-bottom{padding:16px 20px 20px;flex-direction:column}.nav-link{padding:10px 12px} }

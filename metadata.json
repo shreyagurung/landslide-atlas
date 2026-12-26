@@ -1,0 +1,6 @@
+{
+  "name": "Landslide Atlas",
+  "description": "A research atlas exploring historical landslides, Himalayan terrain, drainage networks, and geological structure across the Kalimpong hills.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
