@@ -9,7 +9,7 @@ export function Footer({ onNavigate }: FooterProps) {
     <footer className="site-footer">
       <div className="footer-main">
         <div className="footer-brand">
-          <div className="footer-kicker"><span /> SAVE THE HILLS · FIELD ATLAS</div>
+          <div className="footer-kicker"><span /> FIELD ATLAS</div>
           <button type="button" onClick={() => go('atlas')} className="footer-title">Landslide Atlas</button>
           <p>Exploring mapped landslides across Kalimpong, Darjeeling and Sikkim.</p>
         </div>
@@ -24,7 +24,7 @@ export function Footer({ onNavigate }: FooterProps) {
           <p>A spatial resource for exploring the regional landslide inventory. Mapped proximity is not a measure of hazard or property safety.</p>
         </div>
       </div>
-      <div className="footer-bottom"><span>Kalimpong · Darjeeling · Sikkim</span><span>Made with Save the Hills</span></div>
+      <div className="footer-bottom"><span>Kalimpong · Darjeeling · Sikkim</span></div>
     </footer>
   );
 }

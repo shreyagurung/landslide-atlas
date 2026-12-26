@@ -234,9 +234,6 @@ export class CesiumAtlasAdapter implements AtlasMapEngine {
     await this.loadBoundaries();
     await this.loadTerrain();
 
-    // Load every regional inventory and the Block II research layer once.
-    // Region changes will only toggle already-loaded data sources and move
-    // the camera. This avoids relying on a new GeoJSON request per region.
     await Promise.all(
       this.options.datasetsMeta.map((dataset) => this.loadDataset(dataset)),
     );
@@ -442,8 +439,6 @@ export class CesiumAtlasAdapter implements AtlasMapEngine {
       return Promise.resolve();
     }
 
-    // If another call is already loading this dataset, wait for that same
-    // request instead of returning early and leaving the layer hidden.
     const existingLoad = this.loading.get(dataset.id);
     if (existingLoad) return existingLoad;
 
@@ -580,6 +575,8 @@ export class CesiumAtlasAdapter implements AtlasMapEngine {
   ): Promise<void> {
     if (!this.viewer) return;
 
+    this.viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+
     const ids: AtlasRegionId[] =
       regionId === 'sikkim'
         ? [
@@ -620,8 +617,6 @@ export class CesiumAtlasAdapter implements AtlasMapEngine {
 
       if (shouldShow && !source) {
         void this.loadDataset(dataset).then(() => {
-          // Re-check current state after loading. Region or visibility may
-          // have changed while the file was being fetched.
           const currentIds = this.datasetIdsForRegion(this.activeRegion);
           const loaded = this.dataSources.get(dataset.id);
 
@@ -669,6 +664,8 @@ export class CesiumAtlasAdapter implements AtlasMapEngine {
   flyToLocation(location: SearchLocation): void {
     if (!this.viewer) return;
 
+    this.viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+
     const destination = Cesium.Cartesian3.fromDegrees(
       location.longitude,
       location.latitude,
@@ -684,6 +681,84 @@ export class CesiumAtlasAdapter implements AtlasMapEngine {
       },
       duration: 2,
     });
+  }
+
+  orbitCamera(direction: 'left' | 'right'): void {
+    if (!this.viewer) return;
+
+    const camera = this.viewer.camera;
+    const step = Cesium.Math.toRadians(direction === 'left' ? -30 : 30);
+
+    const canvas = this.viewer.scene.canvas;
+    const center = new Cesium.Cartesian2(
+      canvas.clientWidth / 2,
+      canvas.clientHeight / 2,
+    );
+
+    const ray = camera.getPickRay(center);
+    const target = ray
+      ? this.viewer.scene.globe.pick(ray, this.viewer.scene)
+      : undefined;
+
+    if (target) {
+      const distance = Cesium.Cartesian3.distance(camera.positionWC, target);
+      const nextHeading = camera.heading + step;
+      const pitch = camera.pitch;
+
+      camera.lookAt(
+        target,
+        new Cesium.HeadingPitchRange(nextHeading, pitch, distance),
+      );
+      // Always unlock transform immediately so user drag/zoom continues working.
+      camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+    } else {
+      camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+      camera.rotateLeft(step);
+    }
+
+    this.viewer.scene.requestRender();
+  }
+
+  toggleTilt(): void {
+    if (!this.viewer) return;
+
+    const camera = this.viewer.camera;
+    camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+
+    const currentPitchDeg = Cesium.Math.toDegrees(camera.pitch);
+
+    // If steep / nearly top-down, tilt to 3D ridge view (-35°); otherwise go top-down (-88°).
+    const nextPitch =
+      currentPitchDeg < -60
+        ? Cesium.Math.toRadians(-35)
+        : Cesium.Math.toRadians(-88);
+
+    const canvas = this.viewer.scene.canvas;
+    const center = new Cesium.Cartesian2(
+      canvas.clientWidth / 2,
+      canvas.clientHeight / 2,
+    );
+    const ray = camera.getPickRay(center);
+    const target = ray
+      ? this.viewer.scene.globe.pick(ray, this.viewer.scene)
+      : undefined;
+
+    if (target) {
+      const distance = Cesium.Cartesian3.distance(camera.positionWC, target);
+      camera.flyToBoundingSphere(new Cesium.BoundingSphere(target, 0), {
+        offset: new Cesium.HeadingPitchRange(camera.heading, nextPitch, distance),
+        duration: 0.6,
+      });
+    } else {
+      camera.setView({
+        orientation: {
+          heading: camera.heading,
+          pitch: nextPitch,
+          roll: 0,
+        },
+      });
+      this.viewer.scene.requestRender();
+    }
   }
 
   findNearest(
@@ -1033,6 +1108,7 @@ export class CesiumAtlasAdapter implements AtlasMapEngine {
   }
 
   resetView(): void {
+    this.viewer?.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
     this.clearSearchResults();
     void this.setRegion(this.activeRegion);
   }

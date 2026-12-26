@@ -486,6 +486,46 @@ export function AtlasMapViewport({
         </div>
       </div>
 
+      {/* Compact 360° orbit & tilt pill */}
+      <div
+        className={`absolute right-2.5 sm:right-4 z-20 flex flex-col bg-white/90 backdrop-blur border border-black/10 rounded-full shadow-md overflow-hidden divide-y divide-black/10 ${
+          showLegend ? 'hidden sm:flex' : ''
+        } ${
+          showSearch
+            ? 'top-[62px] sm:top-auto sm:bottom-24'
+            : 'bottom-28 sm:bottom-24'
+        }`}
+        aria-label="3D view controls"
+      >
+        <button
+          type="button"
+          onClick={() => adapterRef.current?.orbitCamera('left')}
+          aria-label="Rotate view left"
+          title="Rotate left"
+          className="w-8 h-8 flex items-center justify-center text-sm text-ink hover:bg-black/5 active:bg-black/10"
+        >
+          ⟲
+        </button>
+        <button
+          type="button"
+          onClick={() => adapterRef.current?.orbitCamera('right')}
+          aria-label="Rotate view right"
+          title="Rotate right"
+          className="w-8 h-8 flex items-center justify-center text-sm text-ink hover:bg-black/5 active:bg-black/10"
+        >
+          ⟳
+        </button>
+        <button
+          type="button"
+          onClick={() => adapterRef.current?.toggleTilt()}
+          aria-label="Toggle 2D / 3D tilt"
+          title="Toggle 2D / 3D tilt"
+          className="w-8 h-8 flex items-center justify-center text-[10px] font-mono font-semibold text-ink hover:bg-black/5 active:bg-black/10"
+        >
+          3D
+        </button>
+      </div>
+
       {/* Map actions */}
       {!showSearch && (
         <div className="absolute bottom-9 left-2.5 right-2.5 sm:left-auto sm:right-4 sm:bottom-12 z-10 flex gap-2">
@@ -500,262 +540,12 @@ export function AtlasMapViewport({
           <button
             type="button"
             onClick={reset}
-            className="bg-white/95 backdrop-blur border border-black/10 rounded-md px-3.5 py-2.5 sm:py-2 text-xs text-ink shadow-md font-medium"
+            className="bg-white/95 backdrop-blur border border-black/10 rounded-md px-3 py-2.5 sm:py-2 text-xs text-ink shadow-md font-medium"
           >
-            Reset
+            Reset view
           </button>
         </div>
       )}
-
-      {/* Locality search (compact bottom sheet on mobile, floating card on desktop) */}
-      {showSearch && (
-        <div
-          className="
-            absolute z-30
-            bottom-2 left-2 right-2
-            sm:bottom-auto sm:top-4 sm:left-auto sm:right-4 sm:w-[320px]
-            max-h-[46%] sm:max-h-[75%]
-            overflow-y-auto
-            bg-white/95 backdrop-blur
-            border border-black/10
-            shadow-lg rounded-lg
-            p-2.5
-          "
-        >
-          {/* Header + compact mode toggle in one row */}
-          <div className="flex items-center gap-2">
-            <h3 className="text-xs font-semibold text-ink mr-auto">
-              Nearby search
-            </h3>
-
-            <div className="inline-flex p-0.5 bg-[#f1f3f2] rounded">
-              <button
-                type="button"
-                onClick={() => setSearchMode('place')}
-                className={`px-2 py-1 rounded text-[11px] ${
-                  searchMode === 'place'
-                    ? 'bg-white text-ink shadow-sm font-medium'
-                    : 'text-ink-muted'
-                }`}
-              >
-                Place
-              </button>
-              <button
-                type="button"
-                onClick={() => setSearchMode('coordinates')}
-                className={`px-2 py-1 rounded text-[11px] ${
-                  searchMode === 'coordinates'
-                    ? 'bg-white text-ink shadow-sm font-medium'
-                    : 'text-ink-muted'
-                }`}
-              >
-                Lat/Lon
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowSearch(false)}
-              aria-label="Close search"
-              className="w-6 h-6 flex items-center justify-center text-sm text-ink-muted hover:text-ink"
-            >
-              ✕
-            </button>
-          </div>
-
-          {/* Inline search form */}
-          {searchMode === 'place' ? (
-            <div className="flex gap-1.5 mt-2">
-              <input
-                value={place}
-                onChange={(event) => setPlace(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') void geocode();
-                }}
-                placeholder="Town, village, or tap map…"
-                className="flex-1 min-w-0 border border-black/15 rounded px-2.5 py-1.5 text-xs bg-white"
-              />
-              <button
-                type="button"
-                onClick={() => void geocode()}
-                disabled={geocoding || !clean(place)}
-                className="shrink-0 bg-ink text-white rounded px-3 py-1.5 text-xs font-medium disabled:opacity-50"
-              >
-                {geocoding ? '…' : 'Go'}
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-end gap-1.5 mt-2">
-              <input
-                inputMode="decimal"
-                aria-label="Latitude"
-                value={latitude}
-                onChange={(event) => setLatitude(event.target.value)}
-                placeholder="Lat (27.06)"
-                className="flex-1 min-w-0 border border-black/15 rounded px-2 py-1.5 text-xs bg-white"
-              />
-              <input
-                inputMode="decimal"
-                aria-label="Longitude"
-                value={longitude}
-                onChange={(event) => setLongitude(event.target.value)}
-                placeholder="Lon (88.47)"
-                className="flex-1 min-w-0 border border-black/15 rounded px-2 py-1.5 text-xs bg-white"
-              />
-              <button
-                type="button"
-                onClick={runCoordinateSearch}
-                className="shrink-0 bg-ink text-white rounded px-3 py-1.5 text-xs font-medium"
-              >
-                Go
-              </button>
-            </div>
-          )}
-
-          {!location && (
-            <div className="mt-1.5 flex items-center justify-between gap-2">
-              <p className="text-[10px] text-ink-muted leading-tight">
-                Or tap the map to drop a pin.
-              </p>
-              <button
-                type="button"
-                onClick={useCurrentLocation}
-                disabled={locating}
-                className="shrink-0 text-[10px] font-medium text-ink underline underline-offset-2 disabled:opacity-50"
-              >
-                {locating ? 'Locating…' : 'Use my location'}
-              </button>
-            </div>
-          )}
-
-          {/* Selected location + pill radius selector */}
-          {location && (
-            <div className="mt-2 pt-2 border-t border-black/10 space-y-2">
-              <div className="flex items-center justify-between gap-2 text-[10px]">
-                <span className="font-mono text-ink truncate">
-                  {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLocation(null);
-                    setResults([]);
-                    setSearchError('');
-                    adapterRef.current?.clearSearchResults();
-                  }}
-                  className="text-ink-muted underline shrink-0"
-                >
-                  Clear pin
-                </button>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <div className="flex gap-1 mr-auto">
-                  {RADIUS_OPTIONS.map((km) => (
-                    <button
-                      key={km}
-                      type="button"
-                      onClick={() => setRadiusKm(km)}
-                      className={`px-2 py-1 rounded text-[11px] border ${
-                        radiusKm === km
-                          ? 'bg-ink text-white border-ink'
-                          : 'bg-white text-ink border-black/15'
-                      }`}
-                    >
-                      {km} km
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={findNearby}
-                  disabled={searching}
-                  className="shrink-0 bg-ink text-white rounded px-3 py-1.5 text-[11px] font-medium disabled:opacity-50"
-                >
-                  {searching ? '…' : 'Search area'}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {searchError && (
-            <p className="mt-2 text-[11px] text-red-700">{searchError}</p>
-          )}
-
-          {results.length > 0 && (
-            <div className="mt-2 border-t border-black/10 pt-2">
-              <div className="text-[11px] font-semibold text-ink mb-1">
-                Nearest mapped polygons ({results.length})
-              </div>
-              {results.map((result, index) => (
-                <div
-                  key={`${result.datasetId}-${result.id}`}
-                  className="py-1.5 border-b border-black/10 last:border-b-0"
-                >
-                  <div className="flex justify-between gap-2 text-xs">
-                    <span className="font-medium text-ink truncate">
-                      {index + 1}. {String(result.properties.landslide_ ?? 'Mapped polygon')}
-                    </span>
-                    <strong className="shrink-0">
-                      {formatDistance(result.distanceMetres)}
-                    </strong>
-                  </div>
-                  <p className="text-[10px] text-ink-muted mt-0.5 truncate">
-                    {String(result.properties.district ?? 'District not recorded')}
-                    {' · '}
-                    {String(result.properties.material_t ?? 'Material not recorded')}
-                    {' · '}
-                    {String(result.properties.lulc ?? 'Land cover not recorded')}
-                  </p>
-                  {result.distanceMetres === 0 && (
-                    <p className="text-[10px] text-red-700 mt-0.5">
-                      Selected point intersects a mapped polygon.
-                    </p>
-                  )}
-                </div>
-              ))}
-              <p className="text-[9px] text-ink-muted mt-1.5">
-                Distance is to the nearest polygon edge; proximity is not a hazard assessment.
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Current region and visible datasets */}
-      <div className="hidden sm:block absolute bottom-4 left-4 z-10 bg-white/90 backdrop-blur border border-black/10 px-3 py-2 max-w-[min(320px,calc(100%-2rem))]">
-        <div className="text-[10px] font-mono text-ink-muted">
-          CURRENT REGION
-        </div>
-
-        <div className="text-sm font-medium text-ink mt-1">
-          {regionInfo?.label}
-        </div>
-
-        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-          {visibleDatasets.map((dataset) => (
-            <span
-              key={dataset.id}
-              className="flex items-center gap-1.5 text-[10px] text-ink-soft"
-            >
-              <span
-                className="w-2 h-2 rounded-full"
-                style={{ background: dataset.color }}
-              />
-              {dataset.name}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div
-        className={`${
-          showSearch ? 'hidden sm:block' : ''
-        } absolute bottom-20 right-2.5 sm:bottom-4 sm:right-4 z-10 bg-white/85 px-2 py-1 text-[10px] font-mono text-ink-muted`}
-      >
-        Imagery © Esri
-      </div>
     </div>
   );
 }
