@@ -1,4 +1,3 @@
-
 import * as Cesium from 'cesium';
 import type {
   AtlasDatasetMeta,
@@ -212,19 +211,16 @@ export class CesiumAtlasAdapter implements AtlasMapEngine {
     this.viewer.scene.globe.depthTestAgainstTerrain = true;
     this.viewer.scene.globe.enableLighting = true;
     this.viewer.scene.verticalExaggeration = 1.8;
-    this.viewer.scene.globe.depthTestAgainstTerrain = true;
-this.viewer.scene.globe.enableLighting = true;
-this.viewer.scene.verticalExaggeration = 1.8;
 
-// Enable full 3D map navigation
-this.viewer.scene.screenSpaceCameraController.enableRotate = true;
-this.viewer.scene.screenSpaceCameraController.enableTranslate = true;
-this.viewer.scene.screenSpaceCameraController.enableZoom = true;
-this.viewer.scene.screenSpaceCameraController.enableTilt = true;
-this.viewer.scene.screenSpaceCameraController.enableLook = true;
+    // Enable full 3D map navigation
+    this.viewer.scene.screenSpaceCameraController.enableRotate = true;
+    this.viewer.scene.screenSpaceCameraController.enableTranslate = true;
+    this.viewer.scene.screenSpaceCameraController.enableZoom = true;
+    this.viewer.scene.screenSpaceCameraController.enableTilt = true;
+    this.viewer.scene.screenSpaceCameraController.enableLook = true;
 
-this.viewer.scene.screenSpaceCameraController.minimumZoomDistance = 100;
-this.viewer.scene.screenSpaceCameraController.maximumZoomDistance = 2000000;
+    this.viewer.scene.screenSpaceCameraController.minimumZoomDistance = 100;
+    this.viewer.scene.screenSpaceCameraController.maximumZoomDistance = 2000000;
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
@@ -307,8 +303,8 @@ this.viewer.scene.screenSpaceCameraController.maximumZoomDistance = 2000000;
 
           source.name = boundary.name;
 
-          // Keep the source for camera navigation, but do not rely
-          // on Cesium polygon outlines for visible district borders.
+          // Keep the source for camera navigation, but hide the invisible
+          // polygons so they don't intercept map clicks or waste rendering.
           source.entities.values.forEach((entity) => {
             if (entity.polygon) {
               entity.polygon.material =
@@ -319,7 +315,7 @@ this.viewer.scene.screenSpaceCameraController.maximumZoomDistance = 2000000;
             }
           });
 
-          source.show = true;
+          source.show = false;
 
           await this.viewer.dataSources.add(source);
           this.boundarySources.set(boundary.id, source);
@@ -344,58 +340,58 @@ this.viewer.scene.screenSpaceCameraController.maximumZoomDistance = 2000000;
    * outlines when displaying boundaries over Cesium terrain.
    */
   private createBoundaryLines(
-  regionId: AtlasRegionId,
-  source: Cesium.GeoJsonDataSource,
-) {
-  const viewer = this.viewer;
-  if (!viewer) return;
+    regionId: AtlasRegionId,
+    source: Cesium.GeoJsonDataSource,
+  ) {
+    const viewer = this.viewer;
+    if (!viewer) return;
 
-  const lines: Cesium.Entity[] = [];
+    const lines: Cesium.Entity[] = [];
 
-  const addRing = (positions: Cesium.Cartesian3[]) => {
-    if (!positions || positions.length < 3) return;
+    const addRing = (positions: Cesium.Cartesian3[]) => {
+      if (!positions || positions.length < 3) return;
 
-    const ring = [...positions];
+      const ring = [...positions];
 
-    // Close the boundary ring.
-    ring.push(positions[0]);
+      // Close the boundary ring.
+      ring.push(positions[0]);
 
-    const line = viewer.entities.add({
-      polyline: {
-        positions: ring,
-        width: 5,
-        material: Cesium.Color.fromCssColorString('#FFE600'),
-        clampToGround: true,
-        arcType: Cesium.ArcType.GEODESIC,
-      },
-    });
+      const line = viewer.entities.add({
+        polyline: {
+          positions: ring,
+          width: 5,
+          material: Cesium.Color.fromCssColorString('#FFE600'),
+          clampToGround: true,
+          arcType: Cesium.ArcType.GEODESIC,
+        },
+      });
 
-    lines.push(line);
-  };
+      lines.push(line);
+    };
 
-  for (const entity of source.entities.values) {
-    if (!entity.polygon) continue;
+    for (const entity of source.entities.values) {
+      if (!entity.polygon) continue;
 
-    const hierarchy = entity.polygon.hierarchy?.getValue(
-      Cesium.JulianDate.now(),
-    );
+      const hierarchy = entity.polygon.hierarchy?.getValue(
+        Cesium.JulianDate.now(),
+      );
 
-    if (!hierarchy) continue;
+      if (!hierarchy) continue;
 
-    addRing(hierarchy.positions);
+      addRing(hierarchy.positions);
 
-    // Include interior rings if present.
-    for (const hole of hierarchy.holes ?? []) {
-      addRing(hole.positions);
+      // Include interior rings if present.
+      for (const hole of hierarchy.holes ?? []) {
+        addRing(hole.positions);
+      }
     }
+
+    this.boundaryLines.set(regionId, lines);
+
+    console.log(
+      `[Atlas] ${regionId}: created ${lines.length} boundary lines`,
+    );
   }
-
-  this.boundaryLines.set(regionId, lines);
-
-  console.log(
-    `[Atlas] ${regionId}: created ${lines.length} boundary lines`,
-  );
-}
 
   /**
    * Highlights the active district boundary.
@@ -484,100 +480,100 @@ this.viewer.scene.screenSpaceCameraController.maximumZoomDistance = 2000000;
   }
 
   private styleDataset(source: Cesium.GeoJsonDataSource): void {
-  let polygonCount = 0;
+    let polygonCount = 0;
 
-  for (const entity of source.entities.values) {
-    if (!entity.polygon) continue;
+    for (const entity of source.entities.values) {
+      if (!entity.polygon) continue;
 
-    polygonCount++;
+      polygonCount++;
 
-    const category = valueOf(entity, 'landslide_');
-    const color = this.categoryColor(category);
+      const category = valueOf(entity, 'landslide_');
+      const color = this.categoryColor(category);
 
-    // Drape the polygon onto Cesium terrain.
-    entity.polygon.height = undefined;
-    entity.polygon.extrudedHeight = undefined;
-    entity.polygon.perPositionHeight =
-      new Cesium.ConstantProperty(false);
+      // Drape the polygon onto Cesium terrain.
+      entity.polygon.height = undefined;
+      entity.polygon.extrudedHeight = undefined;
+      entity.polygon.perPositionHeight =
+        new Cesium.ConstantProperty(false);
 
-    entity.polygon.classificationType =
-      new Cesium.ConstantProperty(
-        Cesium.ClassificationType.TERRAIN,
-      );
+      entity.polygon.classificationType =
+        new Cesium.ConstantProperty(
+          Cesium.ClassificationType.TERRAIN,
+        );
 
-    entity.polygon.material =
-      new Cesium.ColorMaterialProperty(
-        color.withAlpha(0.85),
-      );
+      entity.polygon.material =
+        new Cesium.ColorMaterialProperty(
+          color.withAlpha(0.85),
+        );
 
-    entity.polygon.outline =
-      new Cesium.ConstantProperty(false);
+      entity.polygon.outline =
+        new Cesium.ConstantProperty(false);
 
-    entity.show = true;
+      entity.show = true;
+    }
+
+    console.info(
+      `[Atlas] Styled ${polygonCount} terrain-classified polygon entities`,
+    );
   }
 
-  console.info(
-    `[Atlas] Styled ${polygonCount} terrain-classified polygon entities`,
-  );
-}
+  private categoryColor(raw: unknown): Cesium.Color {
+    const value = String(raw ?? 'Unclassified').trim();
 
-private categoryColor(raw: unknown): Cesium.Color {
-  const value = String(raw ?? 'Unclassified').trim();
+    const colors: Record<string, string> = {
+      Slide: '#FF3B30',
+      'Debris flow': '#FFB000',
+      Fall: '#00C8FF',
+      Unclassified: '#A855F7',
+    };
 
-  const colors: Record<string, string> = {
-    Slide: '#FF3B30',
-    'Debris flow': '#FFB000',
-    Fall: '#00C8FF',
-    Unclassified: '#A855F7',
-  };
+    const hex = colors[value] ?? colors.Unclassified;
 
-  const hex = colors[value] ?? colors.Unclassified;
-
-  return (
-    Cesium.Color.fromCssColorString(hex) ??
-    Cesium.Color.WHITE
-  );
-}
-
-private datasetIdsForRegion(
-  region: AtlasRegionId,
-): AtlasLayerId[] {
-  return REGION_DATASETS[region] ?? [];
-}
-
-async setRegion(regionId: AtlasRegionId): Promise<void> {
-  if (!this.viewer || this.destroyed) return;
-
-  this.activeRegion = regionId;
-
-  const ids = this.datasetIdsForRegion(regionId);
-
-  const datasets = this.options.datasetsMeta.filter(
-    (dataset) =>
-      ids.includes(dataset.id) &&
-      this.visibility[dataset.id],
-  );
-
-  await Promise.all(
-    datasets.map((dataset) => this.loadDataset(dataset)),
-  );
-
-  const activeIds = this.datasetIdsForRegion(
-    this.activeRegion,
-  );
-
-  for (const [id, source] of this.dataSources) {
-    source.show =
-      activeIds.includes(id) &&
-      !!this.visibility[id];
+    return (
+      Cesium.Color.fromCssColorString(hex) ??
+      Cesium.Color.WHITE
+    );
   }
 
-  this.updateBoundaryHighlight();
+  private datasetIdsForRegion(
+    region: AtlasRegionId,
+  ): AtlasLayerId[] {
+    return REGION_DATASETS[region] ?? [];
+  }
 
-  await this.flyToBoundary(regionId);
+  async setRegion(regionId: AtlasRegionId): Promise<void> {
+    if (!this.viewer || this.destroyed) return;
 
-  this.viewer?.scene.requestRender();
-}
+    this.activeRegion = regionId;
+
+    const ids = this.datasetIdsForRegion(regionId);
+
+    const datasets = this.options.datasetsMeta.filter(
+      (dataset) =>
+        ids.includes(dataset.id) &&
+        this.visibility[dataset.id],
+    );
+
+    await Promise.all(
+      datasets.map((dataset) => this.loadDataset(dataset)),
+    );
+
+    const activeIds = this.datasetIdsForRegion(
+      this.activeRegion,
+    );
+
+    for (const [id, source] of this.dataSources) {
+      source.show =
+        activeIds.includes(id) &&
+        !!this.visibility[id];
+    }
+
+    this.updateBoundaryHighlight();
+
+    await this.flyToBoundary(regionId);
+
+    this.viewer?.scene.requestRender();
+  }
 
   private async flyToBoundary(
     regionId: AtlasRegionId,
@@ -662,32 +658,34 @@ async setRegion(regionId: AtlasRegionId): Promise<void> {
         entity.show = matches;
 
         entity.polygon.material = new Cesium.ColorMaterialProperty(
-          this.categoryColor(raw)
+          this.categoryColor(raw),
         );
       }
     }
 
     this.viewer?.scene.requestRender();
   }
-flyToLocation(location: SearchLocation): void {
-  if (!this.viewer) return;
 
-  const destination = Cesium.Cartesian3.fromDegrees(
-    location.longitude,
-    location.latitude,
-    5000,
-  );
+  flyToLocation(location: SearchLocation): void {
+    if (!this.viewer) return;
 
-  this.viewer.camera.flyTo({
-    destination,
-    orientation: {
-      heading: 0,
-      pitch: Cesium.Math.toRadians(-90),
-      roll: 0,
-    },
-    duration: 2,
-  });
-}
+    const destination = Cesium.Cartesian3.fromDegrees(
+      location.longitude,
+      location.latitude,
+      5000,
+    );
+
+    this.viewer.camera.flyTo({
+      destination,
+      orientation: {
+        heading: 0,
+        pitch: Cesium.Math.toRadians(-90),
+        roll: 0,
+      },
+      duration: 2,
+    });
+  }
+
   findNearest(
     location: SearchLocation,
     radiusKm: number,
@@ -923,7 +921,7 @@ flyToLocation(location: SearchLocation): void {
         const raw = valueOf(entity, this.thematicField);
         entity.show = true;
         entity.polygon.material = new Cesium.ColorMaterialProperty(
-           this.categoryColor(raw)
+          this.categoryColor(raw),
         );
       }
     }
@@ -943,28 +941,40 @@ flyToLocation(location: SearchLocation): void {
         if (!this.viewer) return;
 
         const picked = this.viewer.scene.pick(event.position);
+        const pickedEntity =
+          Cesium.defined(picked) && picked.id instanceof Cesium.Entity
+            ? picked.id
+            : null;
 
-        if (!Cesium.defined(picked) || !picked.id) {
-          const ray = this.viewer.camera.getPickRay(event.position);
+        // Only treat the click as a feature selection if it belongs
+        // to one of the landslide dataSources (ignore invisible district boundaries).
+        const match = pickedEntity
+          ? [...this.dataSources.entries()].find(([, source]) =>
+              source.entities.contains(pickedEntity),
+            )
+          : undefined;
 
-          const cartesian =
-            ray &&
-            this.viewer.scene.globe.pick(
-              ray,
-              this.viewer.scene,
-            );
+        if (!match || !pickedEntity) {
+          // Try exact terrain position first, then fall back to globe ray pick.
+          let cartesian: Cesium.Cartesian3 | undefined;
 
-          if (cartesian) {
-            const cartographic =
-              Cesium.Cartographic.fromCartesian(cartesian);
+          if (this.viewer.scene.pickPositionSupported) {
+            cartesian = this.viewer.scene.pickPosition(event.position);
+          }
+
+          if (!Cesium.defined(cartesian)) {
+            const ray = this.viewer.camera.getPickRay(event.position);
+            if (ray) {
+              cartesian = this.viewer.scene.globe.pick(ray, this.viewer.scene);
+            }
+          }
+
+          if (Cesium.defined(cartesian)) {
+            const cartographic = Cesium.Cartographic.fromCartesian(cartesian);
 
             this.options.callbacks.onMapLocationSelect?.({
-              latitude: radiansToDegrees(
-                cartographic.latitude,
-              ),
-              longitude: radiansToDegrees(
-                cartographic.longitude,
-              ),
+              latitude: radiansToDegrees(cartographic.latitude),
+              longitude: radiansToDegrees(cartographic.longitude),
               label: 'Map-selected location',
             });
           }
@@ -973,14 +983,6 @@ flyToLocation(location: SearchLocation): void {
           return;
         }
 
-        const entity = picked.id as Cesium.Entity;
-
-        const match = [...this.dataSources.entries()].find(
-          ([, source]) => source.entities.contains(entity),
-        );
-
-        if (!match) return;
-
         const dataset = this.options.datasetsMeta.find(
           (item) => item.id === match[0],
         );
@@ -988,9 +990,7 @@ flyToLocation(location: SearchLocation): void {
         if (!dataset) return;
 
         const properties =
-          entity.properties?.getValue(
-            Cesium.JulianDate.now(),
-          ) ?? {};
+          pickedEntity.properties?.getValue(Cesium.JulianDate.now()) ?? {};
 
         const fields = Object.entries(properties)
           .filter(([, value]) => value !== null && value !== undefined)
@@ -1011,7 +1011,7 @@ flyToLocation(location: SearchLocation): void {
         );
 
         const selected: SelectedAtlasFeature = {
-          id: String(entity.id),
+          id: String(pickedEntity.id),
           datasetId: dataset.id,
           datasetName: dataset.name,
           geometryLabel: dataset.geometryLabel,
