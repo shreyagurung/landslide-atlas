@@ -26,11 +26,7 @@ export function Header({ activePage, onNavigate, onResetMapView }: HeaderProps) 
     <header className="site-header sticky top-0 z-40">
       <div className="site-header-inner">
         <button type="button" onClick={() => handleSelect('atlas')} className="brand-lockup" aria-label="Landslide Atlas home">
-          <img
-  src="public/images/sth-logo.png"
-  alt=""
-  className="brand-mark-image"
-/>
+          <img src="/images/sth-logo.png" alt="" className="brand-mark-image" />
           <span className="brand-name">Landslide <b>Atlas</b><small>Eastern Himalaya</small></span>
         </button>
 
