@@ -36,8 +36,12 @@
 .site-header { color: #f8faf8; background: #202824; box-shadow: 0 8px 28px rgba(24,36,29,.16); }
 .site-header-inner { max-width: 1500px; min-height: 78px; margin: 0 auto; padding: 0 34px; display:flex; align-items:center; justify-content:space-between; gap:28px; }
 .brand-lockup { display:flex; align-items:center; gap:12px; text-align:left; color:#fff; }
-.brand-mark { width:34px; height:34px; border-radius:11px; background:#b8322a; display:grid; place-items:center; transform:rotate(-7deg); box-shadow:0 5px 14px rgba(184,50,42,.3); }
-.brand-mark span { width:14px; height:17px; border:2px solid white; border-radius: 3px 8px 3px 8px; transform:rotate(7deg); }
+.brand-mark-image {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 .brand-name { font-family:"DM Serif Display",Georgia,serif; font-size:22px; line-height:1; letter-spacing:-.3px; }
 .brand-name b { font-weight:400; color:#e16b60; }
 .brand-name small { display:block; margin-top:6px; color:#aeb9b0; font:500 9px/1 "IBM Plex Mono",monospace; letter-spacing:1.4px; text-transform:uppercase; }
