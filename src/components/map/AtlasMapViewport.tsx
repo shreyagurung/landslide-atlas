@@ -70,6 +70,7 @@ export function AtlasMapViewport({
   const [searchError, setSearchError] = useState('');
   const [searching, setSearching] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
+  const [locating, setLocating] = useState(false);
 
   const [showSearch, setShowSearch] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
@@ -256,6 +257,58 @@ export function AtlasMapViewport({
     setSearchError('');
 
     adapterRef.current?.flyToLocation(nextLocation);
+  };
+
+  // Use the device's current location via browser geolocation.
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setSearchError(
+        'Location services are not supported by your browser.',
+      );
+      return;
+    }
+
+    setLocating(true);
+    setSearchError('');
+    setResults([]);
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const nextLocation: SearchLocation = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          label: 'Current location',
+        };
+
+        setLocation(nextLocation);
+        setLatitude(nextLocation.latitude.toFixed(6));
+        setLongitude(nextLocation.longitude.toFixed(6));
+        setShowSearch(true);
+
+        adapterRef.current?.flyToLocation(nextLocation);
+        setLocating(false);
+      },
+      (error) => {
+        const messages: Record<number, string> = {
+          [error.PERMISSION_DENIED]:
+            'Location permission was denied. Allow access in your browser settings or tap the map.',
+          [error.POSITION_UNAVAILABLE]:
+            'Could not determine your current location.',
+          [error.TIMEOUT]:
+            'Location request timed out. Try again or tap the map.',
+        };
+
+        setSearchError(
+          messages[error.code] ?? 'Could not get your current location.',
+        );
+        setLocating(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 30000,
+      },
+    );
   };
 
   // Find the nearest visible landslide polygons.
@@ -558,11 +611,23 @@ export function AtlasMapViewport({
               </button>
             </div>
           )}
-{!location && (
-            <p className="mt-1.5 text-[10px] text-ink-muted leading-tight">
-              Or tap any point on the map to drop a pin.
-            </p>
+
+          {!location && (
+            <div className="mt-1.5 flex items-center justify-between gap-2">
+              <p className="text-[10px] text-ink-muted leading-tight">
+                Or tap the map to drop a pin.
+              </p>
+              <button
+                type="button"
+                onClick={useCurrentLocation}
+                disabled={locating}
+                className="shrink-0 text-[10px] font-medium text-ink underline underline-offset-2 disabled:opacity-50"
+              >
+                {locating ? 'Locating…' : 'Use my location'}
+              </button>
+            </div>
           )}
+
           {/* Selected location + pill radius selector */}
           {location && (
             <div className="mt-2 pt-2 border-t border-black/10 space-y-2">
